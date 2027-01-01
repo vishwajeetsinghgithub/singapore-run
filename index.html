@@ -90,7 +90,7 @@ const LANE=2.66,DUR=120;let obs=[],state,t=0,dist=0,next,lane=0,y=0,vy=0,trail=[
 const look=new T.Vector3(0,.3,0),v3=new T.Vector3();C.position.set(0,2.8,6.5);
 function menu(title,msg,go,alt){$('menu').style.display='block';$('title').textContent=title;$('msg').innerHTML=msg;$('go').textContent=go;$('alt').style.display=alt?'':'none'}
 function intro(){state='intro';cop.visible=false;if(!page)menu('Singapore Run','Meet the <b>Merlion</b>: lion’s head, fish’s body and Singapore’s favourite icon. Today it has slipped off its fountain to see the city, and a security guard wants it back.','Next');else menu('How to run','<b>Phone:</b> swipe left or right to change lanes, swipe up or tap to jump.<br><b>Laptop:</b> arrows or A and D to move, space to jump, P to pause.<br>Jump the cars, dodge the buses and last 2 minutes.','Start running')}
-function reset(){beach=false;S.add(hero,hemi,sun,sun.target);obs.forEach(o=>S.remove(o));obs=[];t=dist=lane=y=vy=0;next=30;trail=[];hero.position.set(0,0,0);hero.rotation.y=0;cop.position.set(0,0,4.6);cop.visible=true;resume()}
+function reset(){track('game-start');beach=false;S.add(hero,hemi,sun,sun.target);obs.forEach(o=>S.remove(o));obs=[];t=dist=lane=y=vy=0;next=30;trail=[];hero.position.set(0,0,0);hero.rotation.y=0;cop.position.set(0,0,4.6);cop.visible=true;resume()}
 function resume(){state='run';$('menu').style.display='none';$('hud').style.display='flex'}
 function pause(){if(state=='run'){state='pause';menu('Paused','The guard is catching his breath.','Resume',1)}}
 const B=new T.Scene();B.fog=S.fog;let beach=false;
@@ -99,7 +99,7 @@ for(const[x,z]of[[-7,-6],[-10,1],[7,-8],[9,-1]]){const p=palm();p.position.set(x
 box(B,2.6,.06,3.6,0xe8665a,0,-.06,0);cyl(B,.07,.07,3.4,0xffffff,2.2,1.7,-1);cyl(B,0,2,.9,0xf2a93b,2.2,3.5,-1,10);
 ball(B,.4,0x6f8f3a,-1.5,.35,.8);cyl(B,.03,.03,.7,0xe8665a,-1.4,.9,.8).rotation.z=-.3;ball(B,.5,0xe8665a,3,.4,1.5);
 const n=label('SENTOSA ISLAND',5,1.25,'#fffaf0','#1d4f5c');n.position.set(-3,2,-7);B.add(n)}
-function end(won){state='over';if(won)[0,4,7,12].forEach((m,i)=>setTimeout(()=>tone(note(m),.4,'triangle',.2),i*160));else{tone(220,.6,'sawtooth',.2,40);tone(110,.35,'square',.15,30)}if(won){beach=true;B.add(hero,hemi,sun,sun.target);hero.position.set(0,0,0);$('hud').style.display='none'}menu(won?'You escaped!':'Caught!',won?'The Merlion made it to Sentosa. Time to relax on the beach with a cold coconut.':`You lasted ${Math.floor(t)} seconds and ran ${Math.round(dist)} m.`,'Run again');if(!won)cop.position.set(hero.position.x,0,2)}
+function end(won){state='over';if(won)[0,4,7,12].forEach((m,i)=>setTimeout(()=>tone(note(m),.4,'triangle',.2),i*160));else{tone(220,.6,'sawtooth',.2,40);tone(110,.35,'square',.15,30)}if(won){track('escape');beach=true;B.add(hero,hemi,sun,sun.target);hero.position.set(0,0,0);$('hud').style.display='none'}menu(won?'You escaped!':'Caught!',won?'The Merlion made it to Sentosa. Time to relax on the beach with a cold coconut.':`You lasted ${Math.floor(t)} seconds and ran ${Math.round(dist)} m.`,'Run again');if(!won)cop.position.set(hero.position.x,0,2)}
 $('go').onclick=e=>{e.target.blur();if(state=='intro'&&!page){page=1;intro()}else if(state=='pause')resume();else reset()};
 $('alt').onclick=e=>{e.target.blur();reset()};$('pause').onclick=e=>{e.target.blur();pause()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
@@ -128,6 +128,9 @@ const fp=fgeo.attributes.position;for(let j=0;j<fp.count;j++){const x=fp.getX(j)
 const k=Math.min(1,4*dt),i=state=='intro';C.position.lerp(v3.set(0,beach?3.4:i?2.8:6.2,beach?8.5:i?6.5:11),k);look.lerp(v3.set(0,beach?-.2:i?.3:1,beach?-1:i?0:-8),k);C.lookAt(look);R.render(beach?B:S,C)}
 let night=false;$('mode').onclick=e=>{e.target.blur();night=!night;S.fog.color.set(night?0x1b2a4a:0xb5d8e2);hemi.intensity=night?.45:.75;sun.intensity=night?.3:.75;sun.color.set(night?0x9db4ff:0xffedc2);sea.color.set(night?0x16294a:0x86bccf);cloud.color.set(night?0x2c3c60:0xffffff);moon.visible=night;lit.forEach(([m,c])=>m.emissive.set(night?c:0));document.body.style.background=night?'linear-gradient(#0b1230,#1b2a4a 40%,#14203a)':'';e.target.textContent=night?'Day':'Night'};
 {const f=flag();f.position.set(4,0,-5);B.add(f)}
+// visitor counts (runs only on the GitHub Pages copy)
+if(location.hostname.endsWith('github.io')){const s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';s.dataset.goatcounter='https://woldovous.goatcounter.com/count';document.head.append(s)}
+function track(name){if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:name,title:name,event:true})}
 // sound: original tunes made in code
 let ac,master,waves,step=0,mute=false;
 function note(m){return 392*2**(m/12)}
